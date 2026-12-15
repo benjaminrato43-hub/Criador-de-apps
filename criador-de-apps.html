@@ -1,0 +1,393 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Criador de Apps AI</title>
+<style>
+:root{
+ --bg:#080d19;--panel:#111a2b;--panel2:#17243a;
+ --blue:#3985ff;--text:#f4f7ff;--muted:#91a2bd;
+ --border:#263751;--green:#24d69a;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Arial,sans-serif;min-height:100vh;
+}
+header{
+ height:65px;padding:0 18px;display:flex;
+ align-items:center;justify-content:space-between;
+ border-bottom:1px solid var(--border);
+ background:#0d1525;position:sticky;top:0;z-index:5;
+}
+.logo{font-size:19px;font-weight:900}
+.logo span{color:var(--blue)}
+.status{font-size:11px;color:var(--green)}
+main{max-width:1100px;margin:auto;padding:20px}
+.hero{padding:25px 5px}
+.hero h1{font-size:30px;margin:0 0 10px}
+.hero p{color:var(--muted);line-height:1.6}
+.tabs{display:flex;gap:8px;overflow:auto;margin-bottom:18px}
+.tab{
+ border:1px solid var(--border);background:var(--panel);
+ color:var(--muted);padding:12px 15px;border-radius:10px;
+ white-space:nowrap;cursor:pointer
+}
+.tab.active{background:var(--blue);color:white;border-color:var(--blue)}
+.panel{
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:16px;padding:18px;margin-bottom:16px;
+}
+h2{font-size:18px;margin:0 0 16px}
+label{display:block;font-size:13px;margin:15px 0 7px;color:#c8d5eb}
+input,textarea,select{
+ width:100%;padding:13px;background:#091322;
+ color:white;border:1px solid var(--border);
+ border-radius:10px;outline:none;font:inherit;
+}
+textarea{min-height:115px;resize:vertical}
+input:focus,textarea:focus,select:focus{border-color:var(--blue)}
+button{
+ cursor:pointer;border:0;border-radius:10px;padding:12px 16px;
+ background:var(--blue);color:white;font-weight:bold;
+}
+button.secondary{background:var(--panel2);border:1px solid var(--border)}
+button.green{background:#087d5b}
+button:active{transform:scale(.98)}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}
+.grid{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px
+}
+.template{
+ background:#0c1627;border:1px solid var(--border);
+ border-radius:12px;padding:14px;cursor:pointer;
+}
+.template.selected{border-color:var(--blue);background:#122b4e}
+.template .emoji{font-size:25px}
+.template strong{display:block;margin-top:9px}
+.template small{color:var(--muted)}
+.preview{
+ background:#e9eef6;color:#162238;border-radius:14px;
+ padding:15px;min-height:240px;overflow:hidden;
+}
+.preview iframe{width:100%;height:350px;border:0;background:white;border-radius:10px}
+.hidden{display:none!important}
+.code{
+ background:#050a12;color:#a9d4ff;padding:15px;
+ border-radius:10px;overflow:auto;white-space:pre-wrap;
+ font:12px monospace;max-height:400px;
+}
+.info{font-size:12px;color:var(--muted);line-height:1.6}
+.cardline{
+ display:flex;align-items:center;justify-content:space-between;
+ padding:12px 0;border-bottom:1px solid var(--border)
+}
+footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
+@media(min-width:700px){
+ .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .columns{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">CRIADOR DE <span>APPS AI</span></div>
+ <div class="status">● STUDIO 1.0</div>
+</header>
+
+<main>
+ <section class="hero">
+  <h1>O que vamos criar hoje?</h1>
+  <p>Crie aplicativos, personalize projetos, gere código e prepare seus projetos Android.</p>
+ </section>
+
+ <nav class="tabs">
+  <button class="tab active" data-tab="builder">Criar aplicativo</button>
+  <button class="tab" data-tab="preview">Prévia</button>
+  <button class="tab" data-tab="code">Código</button>
+  <button class="tab" data-tab="settings">Configurações</button>
+ </nav>
+
+ <section id="builder">
+  <div class="panel">
+   <h2>01. Informações do aplicativo</h2>
+   <label>Nome do aplicativo</label>
+   <input id="appName" placeholder="Ex: Meu Super App">
+
+   <label>Descreva o aplicativo que deseja criar</label>
+   <textarea id="description" placeholder="Explique o que seu aplicativo deverá fazer, quais botões terá e como deverá funcionar..."></textarea>
+
+   <label>Tipo de aplicativo</label>
+   <select id="appType">
+    <option value="Ferramenta">Ferramenta</option>
+    <option value="Jogo">Jogo</option>
+    <option value="Utilitário">Utilitário</option>
+    <option value="Inteligência Artificial">Inteligência Artificial</option>
+    <option value="Gerenciador">Gerenciador</option>
+    <option value="Outro">Outro</option>
+   </select>
+
+   <label>Cor principal</label>
+   <input type="color" id="appColor" value="#3985ff">
+
+   <label>Versão do projeto</label>
+   <input id="appVersion" value="1.0.0">
+
+   <div class="actions">
+    <button onclick="generate()">✦ Gerar aplicativo</button>
+    <button class="secondary" onclick="clearProject()">Limpar</button>
+   </div>
+  </div>
+
+  <div class="panel">
+   <h2>02. Modelos de aplicativos</h2>
+   <div class="grid" id="templates">
+    <div class="template" onclick="choose('Auto Clicker','Ferramenta')">
+     <div class="emoji">🖱️</div>
+     <strong>Auto Clicker</strong>
+     <small>Ferramenta de cliques</small>
+    </div>
+    <div class="template" onclick="choose('Calculadora Pro','Utilitário')">
+     <div class="emoji">🧮</div>
+     <strong>Calculadora</strong>
+     <small>Calculadora personalizada</small>
+    </div>
+    <div class="template" onclick="choose('Meu Jogo','Jogo')">
+     <div class="emoji">🎮</div>
+     <strong>Game Builder</strong>
+     <small>Projeto de jogo</small>
+    </div>
+    <div class="template" onclick="choose('Gerenciador de Arquivos','Gerenciador')">
+     <div class="emoji">📁</div>
+     <strong>Gerenciador</strong>
+     <small>Organização de arquivos</small>
+    </div>
+    <div class="template" onclick="choose('Meu Assistente AI','Inteligência Artificial')">
+     <div class="emoji">🤖</div>
+     <strong>Assistente AI</strong>
+     <small>Aplicativo com IA</small>
+    </div>
+    <div class="template" onclick="choose('Granny AI','Ferramenta')">
+     <div class="emoji">👵</div>
+     <strong>Granny AI</strong>
+     <small>Projeto de modificação</small>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <section id="preview" class="hidden">
+  <div class="panel">
+   <h2>Prévia do aplicativo</h2>
+   <div class="preview">
+    <iframe id="frame" title="Prévia do aplicativo"></iframe>
+   </div>
+   <div class="actions">
+    <button onclick="generate()">Atualizar prévia</button>
+    <button class="secondary" onclick="openPreview()">Abrir em outra aba</button>
+   </div>
+  </div>
+ </section>
+
+ <section id="code" class="hidden">
+  <div class="panel">
+   <h2>Código gerado</h2>
+   <p class="info">Este é o código HTML do aplicativo criado. Você pode editar e exportar.</p>
+   <pre class="code" id="codeOutput">Gere um aplicativo primeiro.</pre>
+   <div class="actions">
+    <button onclick="downloadApp()">Baixar HTML</button>
+    <button class="secondary" onclick="copyCode()">Copiar código</button>
+    <button class="secondary" onclick="downloadProject()">Exportar projeto JSON</button>
+   </div>
+  </div>
+ </section>
+
+ <section id="settings" class="hidden">
+  <div class="panel">
+   <h2>Configurações do projeto</h2>
+   <div class="cardline"><span>Plataforma</span><strong>Android / Web</strong></div>
+   <div class="cardline"><span>Versão mínima Android</span><strong>Android 7.0</strong></div>
+   <div class="cardline"><span>Linguagem disponível</span><strong>HTML / CSS / JS</strong></div>
+   <div class="cardline"><span>Compilação APK</span><strong>Integração futura</strong></div>
+   <p class="info">Para gerar APK, será necessário configurar um projeto Android e conectar um serviço de compilação. Esta versão não finge compilar APKs.</p>
+  </div>
+  <div class="panel">
+   <h2>Assistente de IA</h2>
+   <p class="info">A geração atual utiliza modelos locais de projeto. Para uma IA que entenda descrições livres e escreva código complexo, será necessário conectar um provedor de IA por meio de um servidor seguro.</p>
+  </div>
+ </section>
+
+ <div class="panel">
+  <h2>Estado do projeto</h2>
+  <div class="cardline"><span>Projeto</span><strong id="projectStatus">Não iniciado</strong></div>
+  <div class="cardline"><span>Nome</span><strong id="projectTitle">Nenhum</strong></div>
+  <div class="cardline"><span>Formato disponível</span><strong>HTML</strong></div>
+ </div>
+
+</main>
+
+<footer>CRIADOR DE APPS AI · PINGO STUDIO · VERSÃO 1.0</footer>
+
+<script>
+let generatedHTML="";
+let project={};
+
+const $=id=>document.getElementById(id);
+
+document.querySelectorAll(".tab").forEach(btn=>{
+ btn.addEventListener("click",()=>{
+  document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  ["builder","preview","code","settings"].forEach(id=>{
+   $(id).classList.toggle("hidden",id!==btn.dataset.tab);
+  });
+ });
+});
+
+function choose(name,type){
+ $("appName").value=name;
+ $("appType").value=type;
+ document.querySelectorAll(".template").forEach(t=>t.classList.remove("selected"));
+ event.currentTarget.classList.add("selected");
+}
+
+function escapeHTML(str){
+ return String(str).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function generate(){
+ const name=$("appName").value.trim()||"Meu Aplicativo";
+ const desc=$("description").value.trim()||"Bem-vindo ao seu novo aplicativo!";
+ const type=$("appType").value;
+ const color=$("appColor").value;
+ const version=$("appVersion").value||"1.0.0";
+
+ project={name,desc,type,color,version};
+
+ const safeName=escapeHTML(name);
+ const safeDesc=escapeHTML(desc);
+ const safeType=escapeHTML(type);
+ const safeVersion=escapeHTML(version);
+
+ let content="";
+
+ if(type==="Ferramenta" && name.toLowerCase().includes("auto clicker")){
+ content=`
+ <button id="start">INICIAR</button>
+ <button id="stop">PARAR</button>
+ <p>Cliques registrados: <b id="count">0</b></p>
+ <p class="small">Demonstração de cliques dentro deste aplicativo.</p>
+ <script>
+ let timer=null,total=0;
+ document.getElementById('start').onclick=()=>{
+ if(timer)return;
+ timer=setInterval(()=>{
+ total++;
+ document.getElementById('count').textContent=total;
+ },500);
+ };
+ document.getElementById('stop').onclick=()=>{
+ clearInterval(timer);timer=null;
+ };
+ <\/script>`;
+ }else if(type==="Utilitário" && name.toLowerCase().includes("calculadora")){
+ content=`
+ <input id="a" type="number" placeholder="Primeiro número">
+ <input id="b" type="number" placeholder="Segundo número">
+ <button onclick="document.getElementById('result').textContent=(Number(document.getElementById('a').value)+Number(document.getElementById('b').value))">Somar</button>
+ <h2 id="result">Resultado</h2>`;
+ }else{
+ content=`
+ <div class="card">
+  <h2>Seu aplicativo está funcionando!</h2>
+  <p>${safeDesc}</p>
+  <button onclick="document.getElementById('message').textContent='Botão funcionando!'">Testar aplicativo</button>
+  <p id="message"></p>
+ </div>`;
+ }
+
+ generatedHTML=`<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${safeName}</title>
+<style>
+body{font-family:Arial;background:#101827;color:white;padding:25px;text-align:center}
+h1{color:${color}}
+button{background:${color};color:white;border:0;padding:14px 22px;border-radius:10px;margin:6px;cursor:pointer}
+input{display:block;padding:13px;margin:12px auto;width:85%;border-radius:8px;border:1px solid #aaa}
+.card{background:#202d42;padding:20px;border-radius:15px;margin-top:25px}
+.small{color:#aaa;font-size:12px}
+</style>
+</head>
+<body>
+<h1>${safeName}</h1>
+<p>${safeDesc}</p>
+<p>Versão ${safeVersion} · ${safeType}</p>
+${content}
+</body>
+</html>`;
+
+ $("frame").srcdoc=generatedHTML;
+ $("codeOutput").textContent=generatedHTML;
+ $("projectStatus").textContent="Projeto gerado";
+ $("projectTitle").textContent=name;
+
+ document.querySelector('[data-tab="preview"]').click();
+}
+
+function downloadApp(){
+ if(!generatedHTML)return alert("Gere um aplicativo primeiro.");
+ const blob=new Blob([generatedHTML],{type:"text/html"});
+ downloadBlob(blob,"index.html");
+}
+
+function downloadProject(){
+ if(!project.name)return alert("Gere um projeto primeiro.");
+ const blob=new Blob([JSON.stringify(project,null,2)],{type:"application/json"});
+ downloadBlob(blob,"projeto.json");
+}
+
+function downloadBlob(blob,name){
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download=name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function copyCode(){
+ if(!generatedHTML)return alert("Gere um aplicativo primeiro.");
+ if(navigator.clipboard){
+ navigator.clipboard.writeText(generatedHTML)
+ .then(()=>alert("Código copiado!"))
+ .catch(()=>alert("Não foi possível copiar."));
+ }else alert("Copie o código pela área de código.");
+}
+
+function openPreview(){
+ if(!generatedHTML)return alert("Gere um aplicativo primeiro.");
+ const w=window.open();
+ if(w)w.document.write(generatedHTML);
+}
+
+function clearProject(){
+ $("appName").value="";
+ $("description").value="";
+ $("appVersion").value="1.0.0";
+ generatedHTML="";
+ project={};
+ $("codeOutput").textContent="Gere um aplicativo primeiro.";
+ $("frame").srcdoc="";
+ $("projectStatus").textContent="Não iniciado";
+ $("projectTitle").textContent="Nenhum";
+ document.querySelectorAll(".template").forEach(t=>t.classList.remove("selected"));
+}
+</script>
+</body>
+</html>
